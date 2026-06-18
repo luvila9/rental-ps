@@ -1,5 +1,12 @@
 <?php
 
+// --- TAMBAHKAN 4 BARIS KODE INI UNTUK MENGIZINKAN FLUTTER WEB MASUK ---
+header('Access-Control-Allow-Origin: *');
+header("Access-Control-Allow-Headers: X-API-KEY, Origin, X-Requested-With, Content-Type, Accept, Access-Control-Request-Method, Authorization");
+header("Access-Control-Allow-Methods: GET, POST, OPTIONS, PUT, DELETE");
+if ("OPTIONS" === $_SERVER['REQUEST_METHOD']) { die(); }
+// ----------------------------------------------------------------------
+
 use CodeIgniter\Boot;
 use Config\Paths;
 

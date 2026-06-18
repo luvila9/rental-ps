@@ -127,14 +127,21 @@ class Mitra extends BaseController
         $isPublished = (!empty($fotoToSave) && $fotoToSave != '[]' && !empty($this->request->getPost('description')) && !empty($this->request->getPost('ps_available'))) ? 1 : 0;
 
         $db->table('partnerships')->where('id', $id)->update([
-            'address'      => $this->request->getPost('address'),
-            'description'  => $this->request->getPost('description'),
-            'ps_available' => implode(', ', $this->request->getPost('ps_available') ?? []),
-            'gmaps_link'   => $this->request->getPost('gmaps_link'),
-            'photo'        => $fotoToSave,
-            'is_published' => $isPublished
+            'address'             => $this->request->getPost('address'),
+            'description'         => $this->request->getPost('description'),
+            'ps_available'        => implode(', ', $this->request->getPost('ps_available') ?? []),
+            'gmaps_link'          => $this->request->getPost('gmaps_link'),
+            
+            // --- INI PENAMBAHAN 3 KOLOM REKENING ---
+            'bank_name'           => $this->request->getPost('bank_name'),
+            'bank_account_number' => $this->request->getPost('bank_account_number'),
+            'bank_account_name'   => $this->request->getPost('bank_account_name'),
+            // ---------------------------------------
+
+            'photo'               => $fotoToSave,
+            'is_published'        => $isPublished
         ]);
 
-        return redirect()->back()->with('success', 'Profil cabang dan foto berhasil diperbarui!');
+        return redirect()->back()->with('success', 'Profil cabang dan informasi rekening berhasil diperbarui!');
     }
 }

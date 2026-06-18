@@ -27,13 +27,14 @@
                         <th scope="col" class="px-6 py-4">Nama Lengkap</th>
                         <th scope="col" class="px-6 py-4">Kontak (WA)</th>
                         <th scope="col" class="px-6 py-4">Detail Lokasi</th>
+                        <th scope="col" class="px-6 py-4">Rekening Pencairan</th>
                         <th scope="col" class="px-6 py-4 text-center">Status</th>
                         <th scope="col" class="px-6 py-4 text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                     <?php if(empty($partnerships)): ?>
-                        <tr><td colspan="5" class="px-6 py-8 text-center text-gray-500 italic">Belum ada pengajuan kemitraan yang masuk.</td></tr>
+                        <tr><td colspan="6" class="px-6 py-8 text-center text-gray-500 italic">Belum ada pengajuan kemitraan yang masuk.</td></tr>
                     <?php else: foreach ($partnerships as $p) : ?>
                         <tr class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
                             <td class="px-6 py-4">
@@ -53,6 +54,27 @@
                                     <?= esc($p['address']) ?>
                                 </div>
                             </td>
+                            
+                            <td class="px-6 py-4">
+                                <?php if(!empty($p['bank_name']) && !empty($p['bank_account_number'])): ?>
+                                    <div class="flex flex-col">
+                                        <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+                                            <i class="fa-solid fa-building-columns mr-1"></i> <?= esc($p['bank_name']) ?>
+                                        </span>
+                                        <span class="text-gray-900 dark:text-white font-mono font-semibold tracking-wider text-sm my-0.5">
+                                            <?= esc($p['bank_account_number']) ?>
+                                        </span>
+                                        <span class="text-[10px] text-gray-500 uppercase font-bold">
+                                            A.N. <?= esc($p['bank_account_name']) ?>
+                                        </span>
+                                    </div>
+                                <?php else: ?>
+                                    <span class="text-xs font-medium text-red-500 bg-red-50 border border-red-200 px-2 py-1 rounded-md italic inline-block mt-2">
+                                        Belum Diisi
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+
                             <td class="px-6 py-4 text-center">
                                 <?php 
                                     $badge = match($p['status']) {

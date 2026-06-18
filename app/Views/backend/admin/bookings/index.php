@@ -9,7 +9,7 @@
     <div class="flex items-center justify-between mb-4">
         <div>
             <h3 class="text-xl font-bold text-gray-900 dark:text-white">Daftar Booking Masuk</h3>
-            <p class="text-sm text-gray-500 dark:text-gray-400">Kelola semua reservasi PC di sini.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Kelola semua reservasi PlayStation di sini.</p>
         </div>
     </div>
 
@@ -43,10 +43,10 @@
                     <th scope="col" class="px-6 py-3">Pelanggan</th>
                     <th scope="col" class="px-6 py-3">Tipe Rental</th> 
                     <th scope="col" class="px-6 py-3">Paket Info</th>
-                    <th scope="col" class="px-6 py-3">Meja/PC</th> 
+                    <th scope="col" class="px-6 py-3">Meja / PS</th> 
                     <th scope="col" class="px-6 py-3">Jadwal & Sisa Waktu</th> 
                     <th scope="col" class="px-6 py-3">Total</th>
-                    <th scope="col" class="px-6 py-3">Status</th>
+                    <th scope="col" class="px-6 py-3 text-center">Status</th>
                     <th scope="col" class="px-6 py-3 text-center">Aksi</th>
                 </tr>
             </thead>
@@ -81,11 +81,11 @@
                             
                             <td class="px-6 py-4">
                                 <div class="flex flex-col items-start gap-1">
-                                    <?php if (str_contains($row['package'], 'war')) : ?>
+                                    <?php if (str_contains(strtolower($row['package']), 'war')) : ?>
                                         <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-red-900 dark:text-red-300">
                                             WAR (200Mbps)
                                         </span>
-                                    <?php elseif (str_contains($row['package'], 'ps')) : ?>
+                                    <?php elseif (str_contains(strtolower($row['package']), 'ps')) : ?>
                                         <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-purple-900 dark:text-purple-300">
                                             <?= strtoupper($row['package']) ?>
                                         </span>
@@ -106,7 +106,9 @@
 
                             <td class="px-6 py-4 font-bold text-gray-900 whitespace-nowrap dark:text-white">
                                 <?php if ($row['rental_type'] == 'in_place') : ?>
-                                    <span class="text-base text-green-600 dark:text-green-400"><?= esc($row['pc_number']) ?></span>
+                                    <span class="text-base text-green-600 dark:text-green-400">
+                                        <?= str_ireplace(['pc-', 'pc '], '', esc($row['pc_number'])) ?>
+                                    </span>
                                 <?php else : ?>
                                     <span class="text-sm text-gray-500">N/A</span>
                                 <?php endif; ?>
@@ -125,9 +127,9 @@
                                         <i class="fa-solid fa-pause mr-1"></i> Menunggu Konfirmasi
                                     </span>
                                     <div class="text-[10px] text-gray-400 mt-1 italic">
-                                        Waktu berjalan setelah dikonfirmasi
+                                        Waktu akan berjalan setelah dikonfirmasi
                                     </div>
-                                <?php else : 
+                                <?php elseif ($row['status'] == 'confirmed') : 
                                         date_default_timezone_set('Asia/Jakarta');
                                         $endDateTime = $row['end_time'];
                                         $endTimestamp = strtotime($endDateTime);
@@ -136,8 +138,8 @@
                                     ?>
                                     
                                     <?php if ($secondsRemaining <= 0) : ?>
-                                        <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-0.5 rounded border border-red-400 dark:bg-red-900 dark:text-red-300">
-                                            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Waktu Habis
+                                        <span class="bg-red-100 text-red-800 text-xs font-bold px-2 py-0.5 rounded border border-red-400 dark:bg-red-900 dark:text-red-300 animate-pulse">
+                                            <i class="fa-solid fa-clock-rotate-left mr-1"></i> Waktu Habis (Selesaikan!)
                                         </span>
                                     <?php else : ?>
                                         <span class="countdown-timer-user bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded border border-green-400 dark:bg-green-900 dark:text-green-300"
@@ -146,6 +148,8 @@
                                             <span class="timer-text-user">Loading...</span> 
                                         </span>
                                     <?php endif; ?>
+                                <?php else : ?>
+                                    <span class="text-xs font-bold text-gray-400"><i class="fa-solid fa-flag-checkered"></i> Sesi Berakhir</span>
                                 <?php endif; ?>
                             </td>
 
@@ -153,13 +157,13 @@
                                 Rp <?= number_format($row['total_price'], 0, ',', '.') ?>
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 text-center">
                                 <?php if ($row['status'] == 'pending') : ?>
-                                    <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">Pending</span>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-2.5 py-1 rounded dark:bg-yellow-900 dark:text-yellow-300">Menunggu</span>
                                 <?php elseif ($row['status'] == 'confirmed') : ?>
-                                    <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300">Confirmed</span>
+                                    <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded dark:bg-blue-900 dark:text-blue-300"><i class="fa-solid fa-play mr-1"></i> Berjalan</span>
                                 <?php else : ?>
-                                    <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-gray-700 dark:text-gray-300"><?= $row['status'] ?></span>
+                                    <span class="bg-gray-100 text-gray-800 text-xs font-bold px-2.5 py-1 rounded border border-gray-300 dark:bg-gray-700 dark:text-gray-300">Selesai</span>
                                 <?php endif; ?>
                             </td>
 
@@ -167,20 +171,20 @@
                                 <div class="flex items-center justify-center space-x-2">
                                     <?php if ($row['status'] == 'pending') : ?>
                                         <button onclick="confirmBooking('<?= base_url('admin/booking/status/' . $row['id'] . '/confirmed') ?>')" 
-                                                class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-3 py-2 dark:bg-green-600 dark:hover:bg-green-700 focus:outline-none"
+                                                class="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-xs px-3 py-2 shadow-sm"
                                                 title="Terima Booking">
-                                            <i class="fa-solid fa-check"></i>
+                                            <i class="fa-solid fa-check mr-1"></i> Konfirmasi
                                         </button>
                                     <?php elseif ($row['status'] == 'confirmed') : ?>
                                         <a href="<?= base_url('admin/booking/status/' . $row['id'] . '/completed') ?>" 
-                                            class="text-white bg-indigo-600 hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 font-medium rounded-lg text-xs px-3 py-2 dark:bg-indigo-600 dark:hover:bg-indigo-700 focus:outline-none"
+                                            class="text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-xs px-3 py-2 shadow-sm"
                                             title="Tandai Selesai">
-                                            <i class="fa-solid fa-check-double"></i>
+                                            <i class="fa-solid fa-flag-checkered mr-1"></i> Selesai
                                         </a>
                                     <?php endif; ?>
 
                                     <button onclick="confirmDelete('<?= base_url('admin/booking/delete/' . $row['id']) ?>')" 
-                                            class="text-white bg-red-600 hover:bg-red-700 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-2 dark:bg-red-600 dark:hover:bg-red-700 focus:outline-none"
+                                            class="text-gray-500 bg-gray-100 hover:bg-red-600 hover:text-white focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-xs px-3 py-2 transition-colors"
                                             title="Hapus">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
@@ -191,9 +195,6 @@
                 <?php endif; ?>
             </tbody>
         </table>
-    </div>
-    
-    <div class="mt-4">
     </div>
 </div>
 
@@ -215,16 +216,15 @@
         })
     }
 
-    // ✅ FUNGSI BARU: Konfirmasi Langsung Tanpa Input Meja
     function confirmBooking(url) {
         Swal.fire({
             title: 'Konfirmasi Reservasi?',
-            text: "Apakah Anda yakin ingin menyetujui pesanan ini? Meja sudah otomatis terkunci di sistem.",
+            text: "Apakah Anda yakin ingin menyetujui pesanan ini? Waktu akan otomatis berjalan.",
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#10B981', // Warna Hijau (Success)
-            cancelButtonColor: '#6B7280',  // Warna Abu-abu (Batal)
-            confirmButtonText: 'Ya, Setujui!',
+            confirmButtonColor: '#4f46e5', 
+            cancelButtonColor: '#6B7280',  
+            confirmButtonText: 'Ya, Konfirmasi!',
             cancelButtonText: 'Batal'
         }).then((result) => {
             if (result.isConfirmed) {
@@ -242,53 +242,37 @@
                 <p><strong>Kota / Kabupaten:</strong> ${booking.city || '-'}</p>
                 <p><strong>Kecamatan:</strong> ${booking.district || '-'}</p>
                 <p><strong>Kelurahan:</strong> ${booking.subdistrict || '-'}</p>
-                
                 <hr style="border-top: 1px solid #ccc; margin: 8px 0;">
-                
                 <p><strong>Alamat Lengkap (Jalan/No.):</strong> ${booking.address || '-'}</p>
                 <p><strong>Catatan:</strong> ${booking.notes || 'Tidak ada catatan khusus.'}</p>
             </div>
         `;
-
-        Swal.fire({
-            title: 'Detail Pengiriman Home Rental', 
-            html: addressHtml,
-            icon: 'info',
-            confirmButtonText: 'Tutup'
-        });
+        Swal.fire({ title: 'Detail Pengiriman Home Rental', html: addressHtml, icon: 'info', confirmButtonText: 'Tutup' });
     }
 
     document.addEventListener("DOMContentLoaded", function() {
         setInterval(function() {
             const timers = document.querySelectorAll('.countdown-timer-user'); 
-
             timers.forEach(timer => {
                 let remaining = parseInt(timer.getAttribute('data-seconds'));
-
                 if (remaining <= 0) {
                     timer.classList.remove('bg-green-100', 'text-green-800', 'dark:bg-green-900', 'dark:text-green-300', 'border-green-400');
-                    timer.classList.add('bg-red-100', 'text-red-800', 'dark:bg-red-900', 'dark:text-red-300', 'border-red-400');
-                    timer.innerHTML = '<i class="fa-solid fa-clock-rotate-left mr-1"></i> Waktu Habis';
+                    timer.classList.add('bg-red-100', 'text-red-800', 'dark:bg-red-900', 'dark:text-red-300', 'border-red-400', 'animate-pulse');
+                    timer.innerHTML = '<i class="fa-solid fa-clock-rotate-left mr-1"></i> Waktu Habis (Selesaikan!)';
                 } else {
                     remaining--;
                     timer.setAttribute('data-seconds', remaining); 
-
                     const hours = Math.floor(remaining / 3600);
                     const minutes = Math.floor((remaining % 3600) / 60);
                     const seconds = remaining % 60;
-
                     const hDisplay = hours.toString().padStart(2, '0');
                     const mDisplay = minutes.toString().padStart(2, '0');
                     const sDisplay = seconds.toString().padStart(2, '0');
-
                     const timerTextElement = timer.querySelector('.timer-text-user');
-                    if (timerTextElement) {
-                        timerTextElement.innerText = `${hDisplay}:${mDisplay}:${sDisplay}`;
-                    }
+                    if (timerTextElement) timerTextElement.innerText = `${hDisplay}:${mDisplay}:${sDisplay}`;
                 }
             });
         }, 1000); 
     });
 </script>
-
 <?= $this->endSection() ?>

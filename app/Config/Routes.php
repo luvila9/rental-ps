@@ -40,7 +40,6 @@ $routes->get('logout', 'Admin::logout');
 $routes->get('dashboard_admin', 'Admin::dashboard_admin');
 $routes->get('dashboard-admin', 'Admin::dashboard_admin');
 
-
 // --- MANAJEMEN PRODUK (WEB) ---
 $routes->get('product', 'Product::index'); 
 $routes->get('dashboard_admin/products', 'Product::index');
@@ -69,10 +68,11 @@ $routes->group('admin', function($routes) {
     $routes->get('food-order/status/(:num)/(:segment)', 'Admin\FoodOrder::status/$1/$2');
     $routes->get('food-order/delete/(:num)', 'Admin\FoodOrder::delete/$1');
 
+    // 👇 INI YANG SAYA PERBAIKI (User:: DIUBAH JADI Admin::) 👇
     // Verifikasi User
-    $routes->get('acc-account', 'User::acc_account_list');
-    $routes->get('verify/(:num)/(:segment)', 'User::verify_account/$1/$2');
-    $routes->get('delete-user/(:num)', 'User::delete_user/$1');
+    $routes->get('acc-account', 'Admin::acc_account_list');
+    $routes->get('verify/(:num)/(:segment)', 'Admin::verify_account/$1/$2');
+    $routes->get('delete-user/(:num)', 'Admin::delete_user/$1');
 
     // --- MANAJEMEN TURNAMEN (ADMIN) ---
     $routes->get('tournaments', 'AdminTournament::index');
@@ -100,11 +100,7 @@ $routes->group('admin', function($routes) {
 $routes->get('/dashboard', 'User::index');
 $routes->get('/booking', 'Booking::index');
 $routes->post('/booking/store', 'Booking::store');
-
-// 👇 INI ADALAH POSISI RUTE YANG BENAR 👇
 $routes->post('/booking/checkAvailability', 'Booking::checkAvailability');
-// 👆 ================================= 👆
-
 $routes->post('user/process_order', 'User::process_order'); 
 
 // Payment Gateway (Web)
@@ -125,15 +121,19 @@ $routes->group('api', function($routes) {
     $routes->post('register', 'ApiAuth::register'); 
     $routes->post('login', 'ApiAuth::login');       
 
-    // --- PRODUK ---
+    // --- PRODUK (RESTful API STANDARDS) ---
     $routes->get('produk', 'ApiProduk::index');
     $routes->post('produk/tambah', 'ApiProduk::create');
     $routes->post('produk/update/(:num)', 'ApiProduk::update/$1');
+
     $routes->post('produk/delete/(:num)', 'ApiProduk::delete/$1');
+    $routes->delete('produk/delete/(:num)', 'ApiProduk::delete/$1');
 
     // --- BOOKING & ORDER ---
     $routes->post('booking/create', 'ApiBooking::create');
     $routes->post('order/create', 'ApiOrder::create');
+    
+    $routes->post('booking/checkAvailability', 'Booking::checkAvailability');
     $routes->post('check_table_status', 'Booking::checkTableStatus');
 
     // --- ADMIN API (Untuk Aplikasi Admin di HP) ---
@@ -144,6 +144,11 @@ $routes->group('api', function($routes) {
 
     // Route History
     $routes->get('history/(:num)', 'ApiHistory::index/$1'); 
+
+    // 👇 RUTE ACC DI DALAM API INI JUGA SAYA PERBAIKI AGAR SINKRON 👇
+    $routes->get('acc-account', 'Admin::acc_account_list');
+    $routes->get('verify/(:num)/(:segment)', 'Admin::verify_account/$1/$2');
+    $routes->get('delete-user/(:num)', 'Admin::delete_user/$1');
 });
 
 
@@ -164,5 +169,6 @@ $routes->get('/generate-password', function() {
     echo password_hash('admin123', PASSWORD_DEFAULT);
 });
 
-$routes->get('backend/admin/verify/(:num)/(:segment)', 'User::verify_account/$1/$2');
-$routes->get('backend/admin/delete-user/(:num)', 'User::delete_user/$1');
+// 👇 Rute debugging ini juga menggunakan file User yang salah, sudah saya sesuaikan 👇
+$routes->get('backend/admin/verify/(:num)/(:segment)', 'Admin::verify_account/$1/$2');
+$routes->get('backend/admin/delete-user/(:num)', 'Admin::delete_user/$1');
